@@ -16,19 +16,21 @@ RUN  echo "deb http://mirrors.aliyun.com/ubuntu/ focal main restricted universe 
     && ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime  && echo 'Asia/Shanghai' > /etc/timezone\
     && apt update && apt install git python3 npm make curl wget -y  \
     && mkdir /usr/include/nlohmann/ && cd /usr/include/nlohmann/ && wget https://github.com/nlohmann/json/releases/download/v3.10.5/json.hpp \
-    && npm config set registry http://registry.npm.taobao.org && npm install -g node-gyp \
+    && npm config set registry https://registry.npmmirror.com && npm install -g node-gyp \
     && apt-get clean && rm -rf /var/lib/apt/lists/* 
 
 
 RUN curl -s https://install.zerotier.com | bash \
-    && cd /opt && git clone -v https://ghproxy.com/https://github.com/key-networks/ztncui.git --depth 1 \
-    && cd /opt && git clone -v https://ghproxy.com/https://github.com/zerotier/ZeroTierOne.git --depth 1 \
+    && cd /opt && git clone -v https://github.com/key-networks/ztncui.git --depth 1 \
+    && cd /opt && git clone -v https://github.com/zerotier/ZeroTierOne.git --depth 1 \
     && cd /opt/ztncui/src \
     && npm install \
     && cp -pv ./etc/default.passwd ./etc/passwd \
     && echo 'HTTP_PORT=3443' >.env \
     && echo 'NODE_ENV=production' >>.env \
-    && echo 'HTTP_ALL_INTERFACES=true' >>.env 
+    && echo 'HTTP_ALL_INTERFACES=true' >>.env \
+    && cp -rv /app/ztncui-overrides/src/views/. /opt/ztncui/src/views/ \
+    && cp -v /app/ztncui-overrides/src/public/stylesheets/style.css /opt/ztncui/src/public/stylesheets/style.css
 
 RUN cd /var/lib/zerotier-one && zerotier-idtool initmoon identity.public >moon.json \
     && cd /app/patch && python3 patch.py \

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ZeroTier Planet · Central-aligned prototype</title>
+<style>
+  :root{
+    --near-black:#111111;
+    --mid-gray:#555555;
+    --gray:#767676;
+    --light:#e8e8e8;
+    --line:#ececec;
+    --page:#ffffff;
+    --subtle:#f6f6f6;
+    --green:#00aa00;
+    --red:#aa0000;
+    --gold:#ffb354;
+    --purple:#4f3dd1;
+    --idbg:#ddffff;
+    --save:#ffffcc;
+    --font:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    --mono:"Andale Mono", "Lucida Console", Consolas, "Courier New", monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:var(--font);color:var(--near-black);background:var(--page);font-size:15px;-webkit-font-smoothing:antialiased;}
+
+  /* ---------- top nav (bg-near-black, white links) ---------- */
+  .nav{background:var(--near-black);}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:0 18px;}
+  .brand{display:flex;align-items:center;gap:10px;padding:10px 0;text-decoration:none;}
+  .brand svg{display:block;}
+  .brand .wm{font-size:16px;letter-spacing:.06em;font-weight:600;line-height:1;}
+  .brand .wm .g{color:var(--gold);}
+  .brand .wm .w{color:#fff;}
+  .brand .wm small{display:block;font-size:9px;font-weight:400;letter-spacing:.34em;color:#bbb;margin-top:3px;}
+  .nav-links{display:flex;list-style:none;margin:0;padding:0;}
+  .nav-links a{display:block;color:#fff;text-decoration:none;padding:15px 16px;font-size:13.5px;letter-spacing:.02em;white-space:nowrap;}
+  .nav-links a:hover{background:var(--mid-gray);}
+  .nav-links a.active{background:#2a2a2a;}
+  .nav-right{display:flex;align-items:center;gap:14px;color:#ddd;font-size:12.5px;}
+  .nav-right .who{color:#bbb;}
+  .nav-right a{color:#fff;text-decoration:none;}
+  .nav-right a:hover{text-decoration:underline;}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 72px;}
+  .page{display:none;}
+  .page.show{display:block;}
+
+  .pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:6px;}
+  h1{font-size:22px;font-weight:600;margin:0 0 2px;}
+  .sub{color:var(--gray);font-size:13px;}
+  h2{font-size:14px;font-weight:600;margin:0 0 12px;letter-spacing:.02em;}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--near-black);background:var(--near-black);color:#fff;font-family:inherit;font-size:13px;font-weight:500;padding:8px 13px;border-radius:3px;cursor:pointer;text-decoration:none;line-height:1.1;}
+  .btn:hover{background:#2b2b2b;}
+  .btn.ghost{background:#fff;color:var(--near-black);border-color:#cfcfcf;}
+  .btn.ghost:hover{background:var(--subtle);}
+  .btn.green{background:var(--green);border-color:var(--green);}
+  .btn.green:hover{filter:brightness(.94);}
+  .btn.sm{padding:5px 9px;font-size:12px;}
+  .btn.icon{background:none;border:none;color:var(--gray);padding:3px 5px;cursor:pointer;}
+  .btn.icon:hover{color:var(--near-black);}
+
+  /* ---------- cards / tables ---------- */
+  .card{background:#fff;border:1px solid var(--line);border-radius:5px;}
+  .card .pad{padding:18px 20px;}
+  .tablewrap{overflow-x:auto;}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;}
+  thead th{text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--gray);padding:10px 12px;border-bottom:1px solid var(--light);white-space:nowrap;background:#fafafa;}
+  tbody td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafafa;}
+  .mono{font-family:var(--mono);}
+  .idcell{font-family:var(--mono);font-size:13px;background:var(--idbg);display:inline-block;padding:2px 8px;border-radius:2px;letter-spacing:.02em;}
+  .muted{color:var(--gray);}
+  .tiny{font-size:11px;}
+
+  .netname{font-weight:600;}
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;border:1px solid var(--light);color:var(--mid-gray);background:#fff;}
+  .badge.private{color:var(--purple);border-color:#d8d3f6;background:#f3f1fe;}
+  .badge.public{color:var(--green);border-color:#bfe6bf;background:#eefbef;}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;}
+  .dot.on{background:var(--green);}
+  .dot.off{background:#c9c9c9;}
+
+  .rowaction{display:flex;gap:6px;justify-content:flex-end;}
+  .link{color:var(--purple);text-decoration:none;font-weight:500;}
+  .link:hover{text-decoration:underline;}
+
+  /* ---------- network detail header + tabs ---------- */
+  .nethd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .nethd h1{display:flex;align-items:center;gap:8px;}
+  .pencil{color:var(--gray);cursor:pointer;font-size:13px;}
+  .copy{font-size:11px;color:var(--gray);border:1px solid var(--light);background:#fff;border-radius:3px;padding:2px 7px;cursor:pointer;}
+  .tabs{display:flex;gap:2px;margin:18px 0 0;border-bottom:1px solid var(--light);}
+  .tab{background:none;border:none;font-family:inherit;font-size:13.5px;color:var(--gray);padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+  .tab:hover{color:var(--near-black);}
+  .tab.active{color:var(--near-black);font-weight:600;border-bottom-color:var(--near-black);}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 12px;}
+  .search{border:1px solid #d8d8d8;border-radius:3px;padding:7px 11px;font-size:13px;width:260px;font-family:inherit;}
+  .search:focus{outline:none;border-color:var(--mid-gray);}
+
+  /* members table (mirrors zt-member-col-* hints) */
+  .mlist th.c-auth{width:44px;}
+  .mlist td.auth{border-left:2px solid transparent;text-align:center;}
+  .mlist td.auth.yes{border-left-color:var(--green);}
+  .mlist td.auth.no{border-left:2px dashed var(--red);}
+  .switch{position:relative;display:inline-block;width:34px;height:18px;}
+  .switch input{display:none;}
+  .switch .sl{position:absolute;inset:0;background:#ccc;border-radius:10px;transition:.15s;cursor:pointer;}
+  .switch .sl:before{content:"";position:absolute;width:14px;height:14px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.15s;}
+  .switch input:checked + .sl{background:var(--green);}
+  .switch input:checked + .sl:before{transform:translateX(16px);}
+  .nameinput{border:1px solid transparent;background:transparent;font-family:inherit;font-size:13.5px;padding:3px 6px;border-radius:3px;width:170px;}
+  .nameinput:hover{border-color:var(--light);}
+  .nameinput:focus{outline:none;border-color:var(--mid-gray);background:#fff;}
+  .chip{font-family:var(--mono);font-size:11.5px;background:#f1f1f1;border-radius:3px;padding:1px 6px;color:var(--mid-gray);}
+  .verold{color:var(--red);font-weight:700;}
+
+  /* settings form */
+  .settings{display:grid;grid-template-columns:1fr 1fr;gap:0 34px;}
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;margin-bottom:5px;color:var(--mid-gray);}
+  .field .hint{font-size:11.5px;color:var(--gray);margin-top:4px;}
+  .field input[type=text],.field select,.field textarea{width:100%;border:1px solid #d8d8d8;border-radius:3px;padding:8px 10px;font-family:inherit;font-size:13.5px;background:#fff;}
+  .field input[type=text]:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--mid-gray);}
+  .field textarea{min-height:74px;font-family:var(--mono);font-size:12.5px;}
+  .section-title{grid-column:1/-1;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);border-top:1px solid var(--line);padding-top:18px;margin:6px 0 16px;}
+  .savebar{display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:16px;margin-top:6px;grid-column:1/-1;}
+
+  /* ---------- login ---------- */
+  .login-wrap{display:flex;justify-content:center;padding:70px 20px;}
+  .login-card{width:380px;}
+  .login-card .pad{padding:30px 28px;}
+  .login-logo{display:flex;justify-content:center;margin-bottom:18px;}
+  .login-card h1{font-size:19px;text-align:center;margin-bottom:4px;}
+  .login-card .sub{text-align:center;margin-bottom:22px;}
+  .login-card .field{margin-bottom:14px;}
+  .login-card .btn{width:100%;justify-content:center;margin-top:4px;}
+  .login-foot{text-align:center;font-size:12px;color:var(--gray);margin-top:16px;}
+
+  /* prototype switcher (development aid, not part of the design) */
+  .proto{position:fixed;right:16px;bottom:16px;z-index:50;background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.12);padding:8px 8px;font-size:11px;color:var(--gray);}
+  .proto .lbl{padding:2px 6px 6px;letter-spacing:.06em;text-transform:uppercase;font-size:9.5px;}
+  .proto .row{display:flex;gap:4px;}
+  .proto button{border:1px solid #ddd;background:#fff;border-radius:5px;font-family:inherit;font-size:11px;padding:5px 8px;cursor:pointer;color:var(--mid-gray);}
+  .proto button.active{background:var(--near-black);color:#fff;border-color:var(--near-black);}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#" title="ZeroTier">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <polygon points="16,2 29,9 29,23 16,30 3,23 3,9" fill="none" stroke="#ffb354" stroke-width="2"/>
+        <text x="16" y="21.5" text-anchor="middle" font-family="Andale Mono, monospace" font-size="13" font-weight="700" fill="#ffffff">ZT</text>
+      </svg>
+      <span class="wm"><span class="g">ZERO</span><span class="w">TIER</span><small>PLANET</small></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#" data-nav="account" onclick="return show('users')">Account</a></li>
+      <li><a href="#" data-nav="networks" class="active" onclick="return show('networks')">Networks</a></li>
+    </ul>
+    <div class="nav-right">
+      <span class="who mono">admin@planet.local</span>
+      <a href="#" onclick="return show('login')">Sign out</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ LOGIN ============ -->
+  <section class="page" id="page-login">
+    <div class="login-wrap">
+      <div class="card login-card">
+        <div class="pad">
+          <div class="login-logo">
+            <svg width="46" height="46" viewBox="0 0 32 32" aria-hidden="true">
+              <polygon points="16,2 29,9 29,23 16,30 3,23 3,9" fill="none" stroke="#111" stroke-width="2"/>
+              <text x="16" y="21.5" text-anchor="middle" font-family="Andale Mono, monospace" font-size="13" font-weight="700" fill="#111">ZT</text>
+            </svg>
+          </div>
+          <h1>Sign in to ZeroTier Central</h1>
+          <p class="sub">Self-hosted planet controller</p>
+          <div class="field">
+            <label for="u">Username</label>
+            <input id="u" type="text" placeholder="admin" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="p">Password</label>
+            <input id="p" type="password" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <button class="btn" onclick="show('networks')">Sign in</button>
+          <div class="login-foot">Default credentials: <span class="mono">admin / password</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NETWORKS LIST ============ -->
+  <section class="page show" id="page-networks">
+    <div class="pagehead">
+      <div>
+        <h1>Networks</h1>
+        <div class="sub">3 networks · 148 members · controller <span class="mono">1c2d3e4f5a</span></div>
+      </div>
+      <button class="btn">+ Create A Network</button>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Network Name</th><th>Network ID</th><th>Access</th><th>Members</th><th>Created</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="netname">Home Lab</td>
+              <td><span class="idcell">8056c2e21c000001</span></td>
+              <td><span class="badge private">Private</span></td>
+              <td>42 <span class="muted tiny">online</span></td>
+              <td class="muted">2026-01-12</td>
+              <td><div class="rowaction"><a class="link" href="#" onclick="return show('members')">Members</a><a class="link" href="#" onclick="return show('settings')">Settings</a></div></td>
+            </tr>
+            <tr>
+              <td class="netname">Office Backbone</td>
+              <td><span class="idcell">8056c2e21c000002</span></td>
+              <td><span class="badge private">Private</span></td>
+              <td>96 <span class="muted tiny">online</span></td>
+              <td class="muted">2025-11-03</td>
+              <td><div class="rowaction"><a class="link" href="#" onclick="return show('members')">Members</a><a class="link" href="#" onclick="return show('settings')">Settings</a></div></td>
+            </tr>
+            <tr>
+              <td class="netname">IoT Field</td>
+              <td><span class="idcell">8056c2e21c000003</span></td>
+              <td><span class="badge public">Public</span></td>
+              <td>10 <span class="muted tiny">online</span></td>
+              <td class="muted">2025-08-19</td>
+              <td><div class="rowaction"><a class="link" href="#" onclick="return show('members')">Members</a><a class="link" href="#" onclick="return show('settings')">Settings</a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NETWORK · MEMBERS ============ -->
+  <section class="page" id="page-members">
+    <div class="nethd">
+      <h1>
+        <span id="netname">Home Lab</span>
+        <span class="pencil" title="Rename">✎</span>
+      </h1>
+      <span class="idcell">8056c2e21c000001</span>
+      <button class="copy">Copy</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="members" onclick="return show('members')">Members</button>
+      <button class="tab" data-tab="settings" onclick="return show('settings')">Settings</button>
+      <button class="tab" data-tab="ip" onclick="return show('members')">IP Assignments</button>
+      <button class="tab" data-tab="routes" onclick="return show('settings')">Managed Routes</button>
+    </div>
+
+    <div class="toolbar">
+      <input class="search" type="text" placeholder="Search members by name or ID…" />
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost sm">Add New Member</button>
+        <button class="btn sm">Invite</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tablewrap">
+        <table class="mlist">
+          <thead>
+            <tr>
+              <th class="c-auth">Auth</th>
+              <th>Member Name</th>
+              <th>Member ID</th>
+              <th>IP Assignments</th>
+              <th>Version</th>
+              <th>Online</th>
+              <th>Last Seen</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="auth yes"><label class="switch"><input type="checkbox" checked /><span class="sl"></span></label></td>
+              <td><input class="nameinput" value="macbook-pro" /></td>
+              <td><span class="idcell">a1b2c3d4e5</span></td>
+              <td><span class="chip">10.147.20.11</span></td>
+              <td>1.14.2</td>
+              <td><span class="dot on"></span>online</td>
+              <td class="muted tiny">just now</td>
+              <td><div class="rowaction"><button class="btn icon" title="Delete">🗑</button></div></td>
+            </tr>
+            <tr>
+              <td class="auth yes"><label class="switch"><input type="checkbox" checked /><span class="sl"></span></label></td>
+              <td><input class="nameinput" value="nas-synology" /></td>
+              <td><span class="idcell">f9e8d7c6b5</span></td>
+              <td><span class="chip">10.147.20.20</span></td>
+              <td>1.14.2</td>
+              <td><span class="dot on"></span>online</td>
+              <td class="muted tiny">2 min ago</td>
+              <td><div class="rowaction"><button class="btn icon" title="Delete">🗑</button></div></td>
+            </tr>
+            <tr>
+              <td class="auth no"><label class="switch"><input type="checkbox" /><span class="sl"></span></label></td>
+              <td><input class="nameinput" value="office-router" /></td>
+              <td><span class="idcell">1122334455</span></td>
+              <td><span class="muted tiny">none</span></td>
+              <td class="verold">1.10.6</td>
+              <td><span class="dot off"></span>offline</td>
+              <td class="muted tiny">3 days ago</td>
+              <td><div class="rowaction"><button class="btn icon" title="Delete">🗑</button></div></td>
+            </tr>
+            <tr>
+              <td class="auth yes"><label class="switch"><input type="checkbox" checked /><span class="sl"></span></label></td>
+              <td><input class="nameinput" value="iphone-15" /></td>
+              <td><span class="idcell">66778899aa</span></td>
+              <td><span class="chip">10.147.20.31</span></td>
+              <td>1.14.2</td>
+              <td><span class="dot on"></span>online</td>
+              <td class="muted tiny">5 min ago</td>
+              <td><div class="rowaction"><button class="btn icon" title="Delete">🗑</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:12px">4 members · 3 authorized · 3 online. Left border marks authorization (green solid = authorized, red dashed = pending).</p>
+  </section>
+
+  <!-- ============ NETWORK · SETTINGS ============ -->
+  <section class="page" id="page-settings">
+    <div class="nethd">
+      <h1><span id="netname2">Home Lab</span></h1>
+      <span class="idcell">8056c2e21c000001</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab" data-tab="members" onclick="return show('members')">Members</button>
+      <button class="tab active" data-tab="settings" onclick="return show('settings')">Settings</button>
+      <button class="tab" data-tab="ip" onclick="return show('members')">IP Assignments</button>
+      <button class="tab" data-tab="routes" onclick="return show('settings')">Managed Routes</button>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="pad">
+        <div class="settings">
+          <div class="field">
+            <label>Network Name</label>
+            <input type="text" value="Home Lab" />
+          </div>
+          <div class="field">
+            <label>Network ID</label>
+            <input type="text" value="8056c2e21c000001" class="mono" disabled />
+            <div class="hint">Immutable. Share this ID with clients to join.</div>
+          </div>
+
+          <div class="field">
+            <label>Access Control</label>
+            <select><option>Private (members must be authorized)</option><option>Public</option></select>
+            <div class="hint">Private requires authorizing each member.</div>
+          </div>
+          <div class="field">
+            <label>Default MTU</label>
+            <input type="text" value="2800" class="mono" />
+          </div>
+
+          <div class="section-title">IPv4 / IPv6 Assignment</div>
+          <div class="field">
+            <label>IPv4 Assignment Pools</label>
+            <textarea>10.147.20.1 – 10.147.20.254</textarea>
+          </div>
+          <div class="field">
+            <label>Managed Routes</label>
+            <textarea>10.147.20.0/24 → 10.147.20.1
+192.168.1.0/24 → 10.147.20.20</textarea>
+          </div>
+
+          <div class="field">
+            <label>Allow Managed IPs</label>
+            <select><option>Yes</option><option>No</option></select>
+          </div>
+          <div class="field">
+            <label>Allow Global / Default Route</label>
+            <select><option>No (recommended)</option><option>Yes</option></select>
+          </div>
+
+          <div class="savebar">
+            <button class="btn ghost">Discard</button>
+            <button class="btn green">Save Settings</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ USERS ============ -->
+  <section class="page" id="page-users">
+    <div class="pagehead">
+      <div>
+        <h1>Users</h1>
+        <div class="sub">Local controller accounts · 3 users</div>
+      </div>
+      <button class="btn">+ Add User</button>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Username</th><th>Role</th><th>Last Active</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="netname mono">admin</td>
+              <td><span class="badge private">Owner</span></td>
+              <td class="muted">just now</td>
+              <td><div class="rowaction"><a class="link" href="#">Set password</a><button class="btn icon" title="Delete">🗑</button></div></td>
+            </tr>
+            <tr>
+              <td class="netname mono">ops</td>
+              <td><span class="badge">Member</span></td>
+              <td class="muted">2026-12-05 09:14</td>
+              <td><div class="rowaction"><a class="link" href="#">Set password</a><button class="btn icon" title="Delete">🗑</button></div></td>
+            </tr>
+            <tr>
+              <td class="netname mono">guest</td>
+              <td><span class="badge">Read-only</span></td>
+              <td class="muted">2026-11-20 22:01</td>
+              <td><div class="rowaction"><a class="link" href="#">Set password</a><button class="btn icon" title="Delete">🗑</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- prototype-only page switcher -->
+<div class="proto">
+  <div class="lbl">Prototype</div>
+  <div class="row">
+    <button data-p="login" onclick="show('login')">login</button>
+    <button data-p="networks" class="active" onclick="show('networks')">networks</button>
+    <button data-p="members" onclick="show('members')">members</button>
+    <button data-p="settings" onclick="show('settings')">settings</button>
+    <button data-p="users" onclick="show('users')">users</button>
+  </div>
+</div>
+
+<script>
+  function show(id){
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('show'); });
+    var t = document.getElementById('page-' + id);
+    if (t) t.classList.add('show');
+    var map = {login:'login', networks:'networks', members:'networks', settings:'networks', users:'account'};
+    var activeNav = map[id] || 'networks';
+    document.querySelectorAll('.nav-links a').forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('data-nav') === activeNav);
+    });
+    document.querySelectorAll('.proto button').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-p') === id);
+    });
+    // tab indicator follows members/settings
+    document.querySelectorAll('#page-members .tab, #page-settings .tab').forEach(function(tab){
+      var want = (id === 'settings') ? 'settings' : 'members';
+      tab.classList.toggle('active', tab.getAttribute('data-tab') === want);
+    });
+    window.scrollTo(0,0);
+    return false;
+  }
+  // initialize (allow ?p=members for static screenshotting)
+  show((location.search.match(/p=([a-z]+)/) || [])[1] || 'networks');
+</script>
+</body>
+</html>

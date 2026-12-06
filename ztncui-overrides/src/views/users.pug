@@ -1,0 +1,27 @@
+//-
+  ztncui - ZeroTier network controller UI
+  Central-aligned theme (override layer). Based on ztncui by Key Networks, GPLv3.
+
+extends users_layout
+
+block users_content
+  .zt-card
+    .zt-tablewrap
+      table.table
+        tr
+          th(width='5%')
+          th Username
+          th Actions
+        each user in users
+          tr
+            td
+              a.zt-link(href='/users/' + user.name + '/delete' title='Delete')
+                i.glyphicon.glyphicon-trash
+            td
+              a.zt-link(href='/users/' + user.name + '/password')= user.name
+            td
+              a.zt-link(href='/users/' + user.name + '/password') set password
+        else
+          tr
+            td(colspan='3')
+              .alert.alert-info(style='margin: 0') There are no users on this system

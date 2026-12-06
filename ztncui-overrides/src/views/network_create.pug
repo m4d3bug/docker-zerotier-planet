@@ -1,0 +1,28 @@
+//-
+  ztncui - ZeroTier network controller UI
+  Central-aligned theme (override layer). Based on ztncui by Key Networks, GPLv3.
+
+extends controller_layout
+
+block content
+  .zt-pagehead
+    div
+      h1 Create a network
+      .zt-sub Networks get a generated ID that you share with clients to join.
+
+  if error
+    .alert.alert-danger= error
+  else
+    .zt-card
+      .zt-pad
+        form.zt-form(method='POST' action='')
+          .form-group
+            label(for='name') Network name
+            input#name.form-control(type='text' name='name' placeholder='e.g. Home Lab' value=(undefined===name ? '' : name.name))
+          button.btn.btn-primary(type='submit') Create Network
+          a.btn.btn-default(href='/controller/networks' style='margin-left: 8px') Cancel
+
+        if errors
+          ul
+            for err in errors
+              li!= err.msg

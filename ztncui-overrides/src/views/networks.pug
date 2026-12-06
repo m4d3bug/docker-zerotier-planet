@@ -1,0 +1,43 @@
+//-
+  ztncui - ZeroTier network controller UI
+  Central-aligned theme (override layer). Based on ztncui by Key Networks, GPLv3.
+
+extends controller_layout
+
+block content
+  if error
+    .alert.alert-danger= error
+  else
+    .zt-pagehead
+      div
+        h1= title
+        if networks
+          .zt-sub #{networks.length} network#{networks.length === 1 ? '' : 's'} on this controller
+      a.btn(href='/controller/network/create') + Create A Network
+
+    if networks
+      .zt-card
+        .zt-tablewrap
+          table.table
+            tr
+              th(width='5%')
+              th Network name
+              th Network ID
+              th Actions
+            each network in networks
+              - const nwurl = '/controller/network/' + network.nwid;
+              tr
+                td
+                  a.zt-link(href=nwurl + '/delete' title='Delete')
+                    i.glyphicon.glyphicon-trash
+                td
+                  a.zt-link(href=nwurl)= network.name
+                td
+                  span.zt-id= network.nwid
+                td
+                  a.zt-link(href=nwurl style='margin-right: 14px') detail
+                  a.zt-link(href=nwurl + '/easy' style='margin-right: 14px') easy setup
+                  a.zt-link(href=nwurl + '#members') members
+    else
+      .alert.alert-info
+        strong There are no networks on this network controller - click "Create A Network" to create one.

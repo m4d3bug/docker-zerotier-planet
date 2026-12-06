@@ -1,0 +1,9 @@
+extends controller_layout
+
+block content
+  h1= message
+  if error && error.status
+    p.zt-sub Error #{error.status}
+  if error && error.stack
+    pre.mono.zt-tiny(style='background: #fafafa; border: 1px solid #ececec; border-radius: 4px; padding: 12px; overflow-x: auto') #{error.stack}
+  a.btn.btn-default(href='/controller' style='margin-top: 16px') Back to controller

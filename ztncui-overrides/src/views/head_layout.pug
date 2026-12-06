@@ -1,0 +1,41 @@
+//-
+  ztncui - ZeroTier network controller UI
+  Central-aligned theme (override layer). Based on ztncui by Key Networks, GPLv3.
+
+mixin nav_item(name, displayName, href)
+  li(class=((navigate && navigate.active === name) ? 'active' : ''))
+    a(href=href) #{displayName}
+
+mixin json_value(value)
+  - if ((!!value ) && (value.constructor == Object || value.constructor == Array))
+      code(style='white-space: pre;')= JSON.stringify(value, null, 2)
+  - else
+      code= value
+
+doctype html
+html(lang='en')
+  head
+    title= title
+    meta(charset='utf-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1')
+    link(rel='stylesheet', href='/bscss/bootstrap.min.css')
+    link(rel='stylesheet', href='/stylesheets/style.css')
+    script(src='/jqjs/jquery.min.js')
+    script(src='/bsjs/bootstrap.min.js')
+  body
+    header.zt-nav
+      .zt-nav-inner
+        a.zt-brand(href='/controller', title='ZeroTier')
+          svg(width='30' height='30' viewBox='0 0 32 32' aria-hidden='true')
+            polygon(points='16,2 29,9 29,23 16,30 3,23 3,9' fill='none' stroke='#ffb354' stroke-width='2')
+            text(x='16' y='21.5' text-anchor='middle' font-family='Andale Mono, monospace' font-size='13' font-weight='700' fill='#ffffff') ZT
+          span.zt-wm
+            span.g ZERO
+            | TIER
+            small PLANET
+        ul.zt-links
+          block nav_items
+        .zt-nav-right
+          block nav_login
+            a(href='/logout') Sign out
+    block body_content

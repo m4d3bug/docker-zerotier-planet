@@ -1,0 +1,14 @@
+//-
+  ztncui - ZeroTier network controller UI
+  Central-aligned theme (override layer). Based on ztncui by Key Networks, GPLv3.
+
+extends head_layout
+
+block nav_login
+  a(href='/login') Login
+
+block body_content
+  .zt-login-wrap
+    .zt-card.zt-login
+      .zt-pad
+        block login_content

@@ -1,0 +1,153 @@
+//-
+  ztncui - ZeroTier network controller UI
+  Central-aligned theme (override layer). Based on ztncui by Key Networks, GPLv3.
+
+extends network_layout
+
+//- The network title is replaced with an editable one below.
+block network_title
+  h1
+    span#name= network.name
+    i#change-name.glyphicon.glyphicon-pencil(style='font-size: 14px; cursor: pointer; color: #767676; margin-left: 6px' title='Rename')
+    input#name-input.form-control(type='text' style='display: none; width: 200px; margin-left: 6px')
+
+block title
+
+block net_content
+  - const nwurl = '/controller/network/' + network.nwid;
+
+  script.
+    $(function() {
+      var name = !{JSON.stringify(network.name)};
+      function toggleNameEditor(show) {
+        $('#change-name').css('display', show ? 'none' : '');
+        $('#name-input').css('display', show ? 'inline-block' : 'none');
+      }
+      function submit() {
+        var newName = $('#name-input').val();
+        if (newName != name) {
+          name = newName;
+          $.post(nwurl + '/name', {'name': name}).done(function() { $('#name').text(newName); });
+        }
+        toggleNameEditor(false);
+      }
+      $('#change-name').on('click', function() {
+        toggleNameEditor(true);
+        $('#name-input').val(name);
+        $('#name-input').focus();
+      });
+      $('#name-input').on('focusout', submit);
+      $('#name-input').on('keypress', function(e) { if (e.which == 13) submit(); });
+    });
+
+  .zt-tabs
+    a.zt-tab.active(href=nwurl) Members
+    a.zt-tab(href=nwurl + '/private') Settings
+    a.zt-tab(href=nwurl + '/ipAssignmentPools') IP Pools
+    a.zt-tab(href=nwurl + '/routes') Routes
+    a.zt-tab(href=nwurl + '/v4AssignMode') IPv4
+    a.zt-tab(href=nwurl + '/v6AssignMode') IPv6
+    a.zt-tab(href=nwurl + '/dns') DNS
+    a.zt-tab(href=nwurl + '/easy') Easy setup
+
+  if (members !== undefined)
+    script.
+      $(function() {
+        const url = "#{nwurl}/members";
+        $('.authCheck').on('click', function() {
+          $.post(url, {'id': this.value, 'auth': this.checked});
+        });
+        $('.bridgeCheck').on('click', function() {
+          $.post(url, {'id': this.value, 'activeBridge': this.checked});
+        });
+        $('.text').on('change', function() {
+          $.post(url, {'id': this.name, 'name': this.value});
+        });
+      });
+
+    - const authorizedCount = members.filter(function(m) { return m.authorized; }).length
+
+    .zt-toolbar
+      div
+        h3(style='margin: 0') Members (#{members.length})
+        .zt-sub #{authorizedCount} authorized
+      a.btn.btn-default(href='' name='refresh') Refresh
+
+    .zt-card
+      .zt-tablewrap
+        table.table.zt-members
+          tr
+            th(width='3%')
+            th.zt-auth Auth
+            th Bridge
+            th Member name
+            th Member ID
+            th IP assignment
+            th Peer status
+            th Peer address / latency
+          each member in members
+            - const peer = member.peer;
+            - const murl = nwurl + '/member/' + member.id;
+            tr
+              td
+                a.zt-link(href=murl + '/delete' title='Delete')
+                  i.glyphicon.glyphicon-trash
+              td(class='zt-auth ' + (member.authorized ? 'yes' : 'no'))
+                input.authCheck(type='checkbox' value=member.id checked=(member.authorized ? true : false) title='Authorized')
+              td
+                input.bridgeCheck(type='checkbox' value=member.id checked=(member.activeBridge ? true : false) title='Active bridge')
+              td.zt-name
+                input.text(type='text' name=member.id value=member.name)
+              td
+                a.zt-id(href=murl)= member.id
+              td
+                each ipAssignment in member.ipAssignments
+                  a.zt-chip(href=murl + '/ipAssignments' style='margin-right: 6px')
+                    each digit in ipAssignment
+                      = digit
+                else
+                  a.zt-link(href=murl + '/ipAssignments') assign IP
+              td
+                if (peer && peer.versionMajor != -1)
+                  if (peer.latency != -1)
+                    span.zt-online
+                      span.zt-dot.on
+                      | ONLINE (v#{peer.version})
+                  else
+                    span.zt-relay
+                      span.zt-dot.on
+                      | RELAY (v#{peer.version})
+                else if (member.id == zt_address)
+                  span.zt-online
+                    span.zt-dot.on
+                    | CONTROLLER
+                else
+                  span.zt-offline
+                    span.zt-dot.off
+                    | OFFLINE
+              td.zt-tiny.zt-muted
+                if (peer)
+                  each path in peer.paths
+                    if (path.preferred == true)
+                      - const parts = path.address.split('/');
+                      = parts[0]
+                      span(style='color: #9a9a9a') /#{parts[1]}
+                      if (peer.latency != -1)
+                        br
+                        | (#{peer.latency} ms)
+                      - break
+          else
+            tr
+              td(colspan='8')
+                .alert.alert-info(style='margin: 0') There are no members on this network - invite devices to join #{network.nwid}
+
+  details.zt-raw
+    summary Raw network JSON
+    each value, key in network
+      .row(style='margin: 5px 0')
+        .col-sm-2
+          a.zt-link(href=nwurl + '/' + key) #{key}:
+        .col-sm-10
+          +json_value(value)
+
+  a.btn.btn-default(href='/controller/networks' style='margin-top: 18px') Networks

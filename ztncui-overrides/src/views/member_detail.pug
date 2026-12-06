@@ -1,0 +1,19 @@
+//-
+  ztncui - ZeroTier network controller UI
+  Central-aligned theme (override layer). Based on ztncui by Key Networks, GPLv3.
+
+extends network_layout
+
+block net_content
+  h4 for member #{member.name} (#{member.address}) in network #{network.nwid}
+
+  details.zt-raw(open)
+    summary Member JSON
+    each value, key in member
+      .row(style='margin: 5px 0')
+        .col-sm-2
+          a.zt-link(href='/controller/network/' + member.nwid + '/member/' + member.address + '/' + key) #{key}:
+        .col-sm-10
+          +json_value(value)
+
+  a.btn.btn-default(href='/controller/network/' + member.nwid + '#members' style='margin-top: 18px') Members

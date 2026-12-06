@@ -1,0 +1,211 @@
+/*
+  Central-aligned theme for ztncui (override layer).
+  Keeps Bootstrap 3 utilities (grid/forms/components) and restyles them to
+  match ZeroTier Central: near-black nav, gold/white wordmark, monospace IDs,
+  green/red authorization borders, white content on light rules.
+*/
+
+:root {
+  --near-black: #111111;
+  --mid-gray: #555555;
+  --gray: #767676;
+  --light: #e8e8e8;
+  --line: #ececec;
+  --subtle: #f6f6f6;
+  --green: #00aa00;
+  --red: #aa0000;
+  --gold: #ffb354;
+  --purple: #4f3dd1;
+  --id-bg: #ddffff;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --mono: "Andale Mono", "Lucida Console", Consolas, "Courier New", monospace;
+}
+
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  color: var(--near-black);
+  background: #ffffff;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------- top navigation ---------------- */
+.zt-nav { background: var(--near-black); }
+.zt-nav-inner {
+  max-width: 1180px; margin: 0 auto; padding: 0 18px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+}
+.zt-brand { display: flex; align-items: center; gap: 10px; padding: 10px 0; text-decoration: none; }
+.zt-brand svg { display: block; }
+.zt-wm { font-size: 16px; letter-spacing: .06em; font-weight: 600; line-height: 1; color: #fff; }
+.zt-wm .g { color: var(--gold); }
+.zt-wm small { display: block; font-size: 9px; font-weight: 400; letter-spacing: .34em; color: #bbb; margin-top: 3px; }
+.zt-links { display: flex; list-style: none; margin: 0; padding: 0; }
+.zt-links li { list-style: none; }
+.zt-links li a {
+  display: block; color: #fff; text-decoration: none;
+  padding: 15px 16px; font-size: 13.5px; letter-spacing: .02em; white-space: nowrap;
+}
+.zt-links li a:hover { background: var(--mid-gray); }
+.zt-links li.active a { background: #2a2a2a; }
+.zt-nav-right { display: flex; align-items: center; gap: 14px; font-size: 12.5px; }
+.zt-nav-right a { color: #fff; text-decoration: none; }
+.zt-nav-right a:hover { text-decoration: underline; }
+
+/* ---------------- layout ---------------- */
+.zt-wrap { max-width: 1180px; margin: 0 auto; padding: 26px 20px 72px; }
+.zt-pagehead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 6px; flex-wrap: wrap; }
+.zt-sub { color: var(--gray); font-size: 13px; }
+
+h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+h3 { font-size: 14px; font-weight: 600; margin: 18px 0 10px; }
+h4 { font-size: 13.5px; font-weight: 600; margin: 6px 0 10px; }
+
+/* ---------------- buttons (override Bootstrap) ---------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  background: var(--near-black); border: 1px solid var(--near-black); color: #fff;
+  font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.1;
+  padding: 8px 13px; border-radius: 3px; cursor: pointer; text-decoration: none;
+  box-shadow: none; text-shadow: none;
+}
+.btn:hover, .btn:focus { background: #2b2b2b; border-color: #2b2b2b; color: #fff; text-decoration: none; }
+.btn-default { background: #fff; border-color: #cfcfcf; color: var(--near-black); }
+.btn-default:hover, .btn-default:focus { background: var(--subtle); border-color: #bdbdbd; color: var(--near-black); }
+.btn-primary { background: var(--near-black); border-color: var(--near-black); color: #fff; }
+.btn-primary:hover, .btn-primary:focus { background: #2b2b2b; border-color: #2b2b2b; color: #fff; }
+.btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
+.btn-danger:hover, .btn-danger:focus { background: #8f0000; border-color: #8f0000; color: #fff; }
+.btn-warning { background: #b7791f; border-color: #b7791f; color: #fff; }
+.btn-link {
+  background: none; border-color: transparent; color: var(--purple);
+  padding: 4px 6px; font-weight: 500; box-shadow: none;
+}
+.btn-link:hover, .btn-link:focus { background: none; color: #3a2bb0; text-decoration: underline; }
+.btn.active, .btn:active { box-shadow: none; }
+
+.glyphicon { color: var(--gray); }
+.btn .glyphicon { color: inherit; }
+
+/* ---------------- tables (override Bootstrap) ---------------- */
+.table { width: 100%; border-collapse: collapse; border: 0; font-size: 13.5px; background: transparent; margin: 0; }
+.table > caption { caption-side: top; }
+.table th, .table td {
+  padding: 11px 12px; border: 0; border-bottom: 1px solid var(--line);
+  vertical-align: middle; background: transparent;
+}
+.table th {
+  text-align: left; font-size: 10.5px; font-weight: 600; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--gray); white-space: nowrap; background: #fafafa;
+}
+.table > tbody > tr:last-child > td, .table > tr:last-child > td { border-bottom: 0; }
+.table-striped > tbody > tr:nth-of-type(odd),
+.table-striped > tbody > tr:nth-child(odd),
+.table > tbody > tr:nth-child(odd) { background: transparent; }
+.table-hover > tbody > tr:hover > td, .table > tbody > tr:hover > td { background: #fafafa; }
+.zt-tablewrap { overflow-x: auto; }
+.zt-tablewrap .table { min-width: 640px; }
+
+/* ---------------- forms (override Bootstrap) ---------------- */
+.form-group { margin-bottom: 16px; }
+label { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--mid-gray); }
+.form-control {
+  border: 1px solid #d8d8d8; border-radius: 3px; height: auto;
+  padding: 8px 10px; font-size: 13.5px; color: var(--near-black);
+  background: #fff; box-shadow: none;
+}
+.form-control:focus { outline: none; border-color: var(--mid-gray); box-shadow: none; }
+.form-control[disabled], .form-control[readonly] { background: #f7f7f7; color: var(--gray); }
+.input-group-addon { background: var(--subtle); border-color: #d8d8d8; color: var(--gray); }
+input[type=checkbox], input[type=radio] { accent-color: var(--green); transform: scale(1.15); margin-right: 4px; }
+.form-horizontal .control-label, .form-horizontal label { text-align: left; }
+
+/* ---------------- alerts (override Bootstrap) ---------------- */
+.alert { border-radius: 4px; border: 1px solid; padding: 12px 14px; font-size: 13.5px; margin: 14px 0; }
+.alert-info { background: #f5f4ff; border-color: #e0ddfb; color: #2c2c3a; }
+.alert-success { background: #effbee; border-color: #c6e9c6; color: #245a24; }
+.alert-warning { background: #fdf7e8; border-color: #f0dfae; color: #6b5316; }
+.alert-danger { background: #fdeeee; border-color: #f0c9c9; color: #7a1f1f; }
+
+/* ---------------- cards / tabs (prototype components) ---------------- */
+.zt-card { background: #fff; border: 1px solid var(--line); border-radius: 5px; }
+.zt-card .zt-pad { padding: 18px 20px; }
+.zt-id {
+  font-family: var(--mono); font-size: 13px; background: var(--id-bg);
+  display: inline-block; padding: 2px 8px; border-radius: 2px; letter-spacing: .02em; color: #0a3b3b;
+}
+.mono { font-family: var(--mono); }
+.zt-muted { color: var(--gray); }
+.zt-tiny { font-size: 11px; }
+.zt-badge {
+  display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px;
+  border-radius: 10px; border: 1px solid var(--light); color: var(--mid-gray); background: #fff;
+}
+.zt-badge.private { color: var(--purple); border-color: #d8d3f6; background: #f3f1fe; }
+.zt-badge.public { color: var(--green); border-color: #bfe6bf; background: #eefbef; }
+.zt-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.zt-dot.on { background: var(--green); }
+.zt-dot.off { background: #c9c9c9; }
+.zt-link { color: var(--purple); text-decoration: none; font-weight: 500; }
+.zt-link:hover { text-decoration: underline; }
+
+.zt-nethd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.zt-nethd h1 { margin: 0; }
+.zt-actions { margin-left: auto; display: flex; gap: 8px; }
+.zt-tabs { display: flex; gap: 2px; margin: 18px 0 0; border-bottom: 1px solid var(--light); flex-wrap: wrap; }
+.zt-tab {
+  display: inline-block; font-size: 13.5px; color: var(--gray); text-decoration: none;
+  padding: 10px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+}
+.zt-tab:hover { color: var(--near-black); text-decoration: none; }
+.zt-tab.active { color: var(--near-black); font-weight: 600; border-bottom-color: var(--near-black); }
+.zt-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 12px; flex-wrap: wrap; }
+
+.zt-members th.zt-auth { width: 44px; text-align: center; }
+.zt-members td.zt-auth { border-left: 2px solid transparent; text-align: center; }
+.zt-members td.zt-auth.yes { border-left-color: var(--green); }
+.zt-members td.zt-auth.no { border-left: 2px dashed var(--red); }
+.zt-members td.zt-name input { border: 1px solid transparent; background: transparent; font-family: inherit; font-size: 13.5px; padding: 3px 6px; border-radius: 3px; width: 170px; }
+.zt-members td.zt-name input:hover { border-color: var(--light); }
+.zt-members td.zt-name input:focus { outline: none; border-color: var(--mid-gray); background: #fff; }
+.zt-chip { font-family: var(--mono); font-size: 11.5px; background: #f1f1f1; border-radius: 3px; padding: 1px 6px; color: var(--mid-gray); }
+.zt-oldver { color: var(--red); font-weight: 700; }
+.zt-online { color: var(--green); }
+.zt-offline { color: var(--red); }
+.zt-relay { color: #b7791f; }
+
+/* form pages under network layout */
+.zt-form { max-width: 720px; }
+.zt-form .form-group.row .col-sm-2 label { padding-top: 8px; }
+
+/* raw json block */
+.zt-raw { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+.zt-raw summary { cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--gray); }
+.zt-raw code { display: block; font-family: var(--mono); font-size: 12.5px; color: #333; background: #fafafa; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin: 8px 0; overflow-x: auto; white-space: pre; }
+
+/* ---------------- login ---------------- */
+.zt-login-wrap { display: flex; justify-content: center; padding: 70px 20px; }
+.zt-login { width: 380px; }
+.zt-login .zt-pad { padding: 30px 28px; }
+.zt-login-logo { display: flex; justify-content: center; margin-bottom: 18px; }
+.zt-login h1 { font-size: 19px; text-align: center; margin-bottom: 4px; }
+.zt-login .zt-sub { text-align: center; margin-bottom: 22px; }
+.zt-login .btn { width: 100%; margin-top: 4px; }
+.zt-login-foot { text-align: center; font-size: 12px; color: var(--gray); margin-top: 16px; }
+
+/* ---------------- front door ---------------- */
+.zt-door { max-width: 720px; margin: 0 auto; padding: 70px 20px; text-align: center; }
+
+/* legacy float helpers used by some views */
+.right { float: right; text-align: right; }
+.left { float: left; text-align: left; }
+
+/* ---------------- responsive ---------------- */
+@media (max-width: 640px) {
+  .zt-links li a { padding: 10px 9px; font-size: 12.5px; }
+  .zt-wrap { padding: 18px 14px 60px; }
+  h1 { font-size: 20px; }
+  .zt-id { font-size: 12px; }
+}

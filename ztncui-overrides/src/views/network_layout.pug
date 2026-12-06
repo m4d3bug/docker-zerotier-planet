@@ -1,0 +1,25 @@
+//-
+  ztncui - ZeroTier network controller UI
+  Central-aligned theme (override layer). Based on ztncui by Key Networks, GPLv3.
+
+extends controller_layout
+
+block content
+  if error
+    .alert.alert-danger= error
+  else
+    .zt-nethd
+      block network_title
+        h1= network.name
+      if network && network.nwid
+        span.zt-id= network.nwid
+      .zt-actions
+        a.btn.btn-default(href=(navigate && navigate.whence) ? navigate.whence : '/controller/networks') Back
+
+    block title
+      - const titleMap = { 'private': 'Access control', 'routes': 'Managed routes', 'dns': 'DNS', 'ipAssignmentPools': 'IP assignment pools', 'v4AssignMode': 'IPv4 assign mode', 'v6AssignMode': 'IPv6 assign mode', 'ipAssignments': 'IP assignments', 'Network member detail': null }
+      - const shownTitle = (titleMap[title] !== undefined) ? titleMap[title] : title
+      if shownTitle
+        h3(style='margin-top: 14px')= shownTitle
+
+    block net_content

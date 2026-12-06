@@ -1,0 +1,26 @@
+//-
+  ztncui - ZeroTier network controller UI
+  Central-aligned theme (override layer). Based on ztncui by Key Networks, GPLv3.
+
+extends controller_layout
+
+block content
+  .zt-pagehead
+    div
+      h1 Network controller
+      .zt-sub Self-hosted ZeroTier planet / controller
+
+  if error
+    .alert.alert-danger= error
+  else
+    .zt-card
+      .zt-pad
+        .row
+          .col-sm-6
+            h4(style='margin-top: 0') ZeroTier address
+            span.zt-id= zt_status.address
+          .col-sm-6
+            h4(style='margin-top: 0') ZeroTier version
+            span.mono= zt_status.version
+
+    a.btn.btn-primary(href='/controller/networks' style='margin-top: 16px') List all networks

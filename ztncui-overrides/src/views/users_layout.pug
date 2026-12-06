@@ -1,0 +1,19 @@
+//-
+  ztncui - ZeroTier network controller UI
+  Central-aligned theme (override layer). Based on ztncui by Key Networks, GPLv3.
+
+extends head_layout
+
+block nav_items
+  +nav_item('controller_home', 'Home', '/controller')
+  +nav_item('networks', 'Networks', '/controller/networks')
+  +nav_item('users', 'Users', '/users')
+  +nav_item('add_network', 'Add network', '/controller/network/create')
+
+block body_content
+  main.zt-wrap
+    if error
+      .alert.alert-danger= error
+    else
+      h1= title
+      block users_content
